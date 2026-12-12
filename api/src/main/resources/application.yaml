@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}
+    url: ${SPRING_DATASOURCE_URL}
     driverClassName: org.postgresql.Driver
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
@@ -31,26 +31,28 @@ spring:
     enabled: false
     locations: classpath:db/migration
 
+app:
+  aws:
+    aws-profile: ${AWS_USER_PROFILE:}
+    region: ${AWS_REGION:eu-north-1}
+    account-id: ${AWS_ACCOUNT_ID:405633560433}
+
 cloud:
   aws:
     region:
-      static: ${AWS_REGION:eu-north-1}
-    credentials:
-      access-key: ${AWS_ACCESS_KEY_ID:local}
-      secret-key: ${AWS_SECRET_ACCESS_KEY:local}
+      static: ${app.aws.region}
     sqs:
       enabled: true
-      endpoint-override: ${AWS_SQS_ENDPOINT_OVERRIDE:}
       max-concurrent-messages: ${SQS_MAX_CONCURRENT_MESSAGES:100}
       max-messages-per-poll: ${SQS_MAX_MESSAGES_PER_POLL:10}
       heart-rate-series-queue:
-        url: ${AWS_SQS_HEART_RATE_SERIES_QUEUE_URL:https://sqs.eu-north-1.amazonaws.com/000000000000/HeartRateSeriesQueue}
+        url: https://sqs.${app.aws.region}.amazonaws.com/${app.aws.account-id}/stay-fit-heart-rate-series-queue
       sleep-session-queue:
-        url: ${AWS_SQS_SLEEP_SESSION_QUEUE_URL:https://sqs.eu-north-1.amazonaws.com/000000000000/SleepSessionQueue}
+        url: https://sqs.${app.aws.region}.amazonaws.com/${app.aws.account-id}/stay-fit-sleep-session-queue
       exercise-session-queue:
-        url: ${AWS_SQS_EXERCISE_SESSION_QUEUE_URL:https://sqs.eu-north-1.amazonaws.com/000000000000/ExerciseSessionQueue}
+        url: https://sqs.${app.aws.region}.amazonaws.com/${app.aws.account-id}/stay-fit-exercise-session-queue
       daily-summary-queue:
-        url: ${AWS_SQS_DAILY_SUMMARY_QUEUE_URL:https://sqs.eu-north-1.amazonaws.com/000000000000/DailySummaryQueue}
+        url: https://sqs.${app.aws.region}.amazonaws.com/${app.aws.account-id}/stay-fit-daily-summary-queue
 
 logging:
   level:
